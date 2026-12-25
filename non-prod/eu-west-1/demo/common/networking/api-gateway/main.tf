@@ -2,22 +2,22 @@
 # VPC Link
 # ----------------------
 resource "aws_apigatewayv2_vpc_link" "my_vpc_link" {
-  name = var.name
-  subnet_ids = var.subnet_ids
+  name               = var.name
+  subnet_ids         = var.subnet_ids
   security_group_ids = [var.gateway-sg-id]
-  tags = var.tags
+  tags               = var.tags
 }
 
 # ----------------------
 # API Gateway
 # ----------------------
 resource "aws_apigatewayv2_api" "main_api" {
-  name                     = var.name
-  protocol_type            = "HTTP"
+  name          = var.name
+  protocol_type = "HTTP"
   cors_configuration {
-    allow_origins = ["https://${var.app_domain}", "https://${var.auth_domain}", "https://${var.api_domain}"]
-    allow_methods = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST" ,"PUT"]
-    allow_headers = ["Content-Type", "Authorization", "X-Amz-Date", "X-Api-Key", "X-Amz-Security-Token"]
+    allow_origins     = ["https://${var.app_domain}", "https://${var.auth_domain}", "https://${var.api_domain}"]
+    allow_methods     = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+    allow_headers     = ["Content-Type", "Authorization", "X-Amz-Date", "X-Api-Key", "X-Amz-Security-Token"]
     allow_credentials = true
   }
 
@@ -30,30 +30,30 @@ resource "aws_apigatewayv2_api" "main_api" {
 
 # Integration for ECS service
 resource "aws_apigatewayv2_integration" "todo_service_integration" {
-  api_id                = aws_apigatewayv2_api.main_api.id
-  integration_type = "HTTP_PROXY"
-  connection_type       = "VPC_LINK"
-  connection_id           = aws_apigatewayv2_vpc_link.my_vpc_link.id
-  integration_uri       = var.api_listener_arn
-  integration_method    = "ANY"
-  timeout_milliseconds  = 12000
+  api_id               = aws_apigatewayv2_api.main_api.id
+  integration_type     = "HTTP_PROXY"
+  connection_type      = "VPC_LINK"
+  connection_id        = aws_apigatewayv2_vpc_link.my_vpc_link.id
+  integration_uri      = var.api_listener_arn
+  integration_method   = "ANY"
+  timeout_milliseconds = 12000
 
   request_parameters = {
     "overwrite:path" = "$request.path" # Forwards the entire path
   }
-  
+
 }
 
 # Integration for Auth service
 resource "aws_apigatewayv2_integration" "auth_integration" {
-  api_id                = aws_apigatewayv2_api.main_api.id
-  integration_type = "HTTP_PROXY"
-  connection_type       = "VPC_LINK"
-  connection_id           = aws_apigatewayv2_vpc_link.my_vpc_link.id
-  integration_uri       = var.auth_listener_arn
-  integration_method    = "ANY"
-  timeout_milliseconds  = 12000
-  
+  api_id               = aws_apigatewayv2_api.main_api.id
+  integration_type     = "HTTP_PROXY"
+  connection_type      = "VPC_LINK"
+  connection_id        = aws_apigatewayv2_vpc_link.my_vpc_link.id
+  integration_uri      = var.auth_listener_arn
+  integration_method   = "ANY"
+  timeout_milliseconds = 12000
+
 }
 
 # ----------------------
@@ -68,8 +68,8 @@ resource "aws_apigatewayv2_authorizer" "keycloak_authorizer" {
   name = "keycloak-jwt-authorizer"
 
   jwt_configuration {
-    issuer = "https://${var.auth_domain}/realms/demo-realm"
-    audience = ["account"]  # default aud in keycloak, should set up Custom Audience Mapper in Keycloak and set to Client ID (static-app)
+    issuer   = "https://${var.auth_domain}/realms/demo-realm"
+    audience = ["account"] # default aud in keycloak, should set up Custom Audience Mapper in Keycloak and set to Client ID (static-app)
   }
 }
 
@@ -78,51 +78,51 @@ resource "aws_apigatewayv2_authorizer" "keycloak_authorizer" {
 # ----------------------
 
 resource "aws_apigatewayv2_route" "get_todo_by_id" {
-  api_id    = aws_apigatewayv2_api.main_api.id
-  route_key = "GET /api/todos/{id}" # GET route for fetching a todo by ID
-  target    = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
+  api_id             = aws_apigatewayv2_api.main_api.id
+  route_key          = "GET /api/todos/{id}" # GET route for fetching a todo by ID
+  target             = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.keycloak_authorizer.id
 }
 
 resource "aws_apigatewayv2_route" "update_todo" {
-  api_id    = aws_apigatewayv2_api.main_api.id
-  route_key = "PUT /api/todos/{id}" # PUT route for updating a todo by ID
-  target    = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
+  api_id             = aws_apigatewayv2_api.main_api.id
+  route_key          = "PUT /api/todos/{id}" # PUT route for updating a todo by ID
+  target             = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.keycloak_authorizer.id
 }
 
 resource "aws_apigatewayv2_route" "delete_todo" {
-  api_id    = aws_apigatewayv2_api.main_api.id
-  route_key = "DELETE /api/todos/{id}" # DELETE route for deleting a todo by ID
-  target    = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
+  api_id             = aws_apigatewayv2_api.main_api.id
+  route_key          = "DELETE /api/todos/{id}" # DELETE route for deleting a todo by ID
+  target             = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.keycloak_authorizer.id
 }
 
 resource "aws_apigatewayv2_route" "get_all_todos" {
-  api_id    = aws_apigatewayv2_api.main_api.id
-  route_key = "GET /api/todos" # GET route for fetching all todos
-  target    = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
+  api_id             = aws_apigatewayv2_api.main_api.id
+  route_key          = "GET /api/todos" # GET route for fetching all todos
+  target             = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.keycloak_authorizer.id
 }
 
 resource "aws_apigatewayv2_route" "create_todo" {
-  api_id    = aws_apigatewayv2_api.main_api.id
-  route_key = "POST /api/todos" # POST route for creating a new todo
-  target    = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
+  api_id             = aws_apigatewayv2_api.main_api.id
+  route_key          = "POST /api/todos" # POST route for creating a new todo
+  target             = "integrations/${aws_apigatewayv2_integration.todo_service_integration.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.keycloak_authorizer.id
 }
 
 # Route for Auth service
 resource "aws_apigatewayv2_route" "auth_route" {
-  api_id      = aws_apigatewayv2_api.main_api.id
-  route_key   = "ANY /{proxy+}"
-  target      = "integrations/${aws_apigatewayv2_integration.auth_integration.id}"
-  
+  api_id    = aws_apigatewayv2_api.main_api.id
+  route_key = "ANY /{proxy+}"
+  target    = "integrations/${aws_apigatewayv2_integration.auth_integration.id}"
+
 }
 
 # ----------------------
@@ -138,14 +138,14 @@ resource "aws_apigatewayv2_stage" "main_stage" {
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.api_gateway_logs.arn
     format = jsonencode({
-      requestId       = "$context.requestId",
-      ip              = "$context.identity.sourceIp",
-      requestTime     = "$context.requestTime",
-      httpMethod      = "$context.httpMethod",
-      routeKey        = "$context.routeKey",
-      status          = "$context.status",
-      protocol        = "$context.protocol",
-      responseLength  = "$context.responseLength",
+      requestId        = "$context.requestId",
+      ip               = "$context.identity.sourceIp",
+      requestTime      = "$context.requestTime",
+      httpMethod       = "$context.httpMethod",
+      routeKey         = "$context.routeKey",
+      status           = "$context.status",
+      protocol         = "$context.protocol",
+      responseLength   = "$context.responseLength",
       integrationError = "$context.integrationErrorMessage"
     })
   }
@@ -185,20 +185,20 @@ resource "aws_apigatewayv2_domain_name" "auth_domain" {
 
 # Map ECS service domain to the API
 resource "aws_apigatewayv2_api_mapping" "ecs_mapping" {
-  domain_name    = aws_apigatewayv2_domain_name.ecs_domain.id
-  api_id         = aws_apigatewayv2_api.main_api.id
-  stage          = aws_apigatewayv2_stage.main_stage.id
+  domain_name     = aws_apigatewayv2_domain_name.ecs_domain.id
+  api_id          = aws_apigatewayv2_api.main_api.id
+  stage           = aws_apigatewayv2_stage.main_stage.id
   api_mapping_key = "internal"
 
 }
 
 # Map Auth service domain to the API
 resource "aws_apigatewayv2_api_mapping" "auth_mapping" {
-  domain_name    = aws_apigatewayv2_domain_name.auth_domain.id
-  api_id         = aws_apigatewayv2_api.main_api.id
-  stage          = aws_apigatewayv2_stage.main_stage.id
+  domain_name = aws_apigatewayv2_domain_name.auth_domain.id
+  api_id      = aws_apigatewayv2_api.main_api.id
+  stage       = aws_apigatewayv2_stage.main_stage.id
   #api_mapping_key = "auth-service"
- 
+
 }
 
 # ----------------------
