@@ -257,6 +257,8 @@ Nothing else in the demo has a LocalStack setup. Authentication, the API and the
 
 See the [LocalStack guide](docs/01-localstack/README.md).
 
+`make check` runs the format checks (`terraform fmt` and `terragrunt hclfmt`) offline. It does not validate or plan, and it needs no AWS access.
+
 ## Known gaps
 
 This is a demo. A reviewer will find these, and none of them has been fixed in the code:
