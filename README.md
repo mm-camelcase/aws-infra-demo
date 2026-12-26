@@ -58,6 +58,17 @@ Infrastructure changes go through [`.github/workflows/deploy-resource-demo.yml`]
 4. **Approve.** The `approval` job targets the `demo` GitHub environment. With required reviewers set on that environment, the run stops here until a person approves it.
 5. **Apply.** The apply job downloads the saved plan file and applies it. Destroy works the same way from a `plan -destroy` file.
 
+The same run as a picture:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.svg">
+    <img src="docs/flow-light.svg" width="560" alt="Animated diagram. On the left an engineer starts a run by hand and picks plan, apply or destroy. In the middle GitHub Actions passes the run through six jobs: setup, check, plan, approve, apply and destroy. A failed check and a failed plan each go back to the engineer as a failure. At the plan job the run reads AWS and saves a plan file. A plan-only run ends there. Apply and destroy runs go on to the approve job, where a reviewer answers yes or no. A rejection, or no approval, ends the run as a failure. After a yes, apply or destroy runs the saved plan against AWS and the result returns to the engineer. Every job but approve signs in to AWS by OIDC with no stored keys. The reviewer rule is a repository setting, not part of the workflow file.">
+  </picture>
+</p>
+
+The workflow file has six jobs: setup, checks, plan, approval, apply and destroy. Setup works out the stack folder, and a plan-only run stops after the plan job. The dots are illustrations, not a replay of real runs.
+
 The approval gate:
 
 <img src="assets/images/workflow3.png" width="460" alt="GitHub Actions run graph with Setup Environment, Validate Terragrunt Configuration and Generate Plan complete and the approval job waiting for review. In front of it, the Review pending deployments dialog for the demo environment with Reject and Approve and deploy buttons."/>
