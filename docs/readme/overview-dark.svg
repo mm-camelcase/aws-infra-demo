@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 510" width="560" height="510" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif">
+<title id="t">How AWS Infrastructure Demo works</title>
+<desc id="d">A change pipeline in GitHub Actions, started by hand, runs three steps in order: check, plan, then approval by a person. It then applies the saved plan to one AWS account, signing in by OIDC with no stored keys. What it builds: CloudFront in front of an S3 bucket serves the Vue app, and API Gateway checks a JWT on the todo routes. API calls go through a VPC link and an internal NLB to two services on ECS Fargate in private subnets, todo-service and keycloak-service. Both use RDS PostgreSQL in the database subnets.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#b3a99d"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0 0 5 10 10z" fill="#b3a99d"/></marker>
+<style>
+.l{font-size:11px;font-weight:600;letter-spacing:1.4px;fill:#b3a99d}
+.t{font-size:16px;font-weight:600;fill:#f4efe8}
+.n{font-size:12.5px;fill:#b3a99d}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:12.5px;font-weight:600;fill:#ff8a5c}
+.w{font-size:11.5px;font-weight:600;fill:#ff8a5c}
+</style>
+</defs>
+<rect x="1" y="1" width="558" height="508" rx="14" fill="#16130f" stroke="#3a332c" stroke-width="2"/>
+<rect x="20" y="18" width="520" height="166" rx="12" fill="#1c1814" stroke="#4a4037"/>
+<circle cx="42" cy="40" r="4.5" fill="#ff8a5c"/>
+<text class="l" x="54" y="44">CHANGE PIPELINE</text>
+<text class="n" x="522" y="44" text-anchor="end">GitHub Actions, started by hand</text>
+<rect x="36" y="58" width="153.333" height="64" rx="9" fill="#221c17" stroke="#3a332c"/>
+<text class="t" x="50" y="84">Check</text>
+<text class="n" x="50" y="105">format, validate</text>
+<line x1="191.333" y1="90" x2="199.333" y2="90" stroke="#b3a99d" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="203.333" y="58" width="153.333" height="64" rx="9" fill="#221c17" stroke="#3a332c"/>
+<text class="t" x="217.333" y="84">Plan</text>
+<text class="n" x="217.333" y="105">saved plan file</text>
+<line x1="358.667" y1="90" x2="366.667" y2="90" stroke="#b3a99d" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="370.667" y="58" width="153.333" height="64" rx="9" fill="#221c17" stroke="#3a332c"/>
+<text class="t" x="384.667" y="84">Approve</text>
+<text class="n" x="384.667" y="105">by a person</text>
+<rect x="36" y="134" width="488" height="34" rx="8" fill="none" stroke="#3a332c" stroke-dasharray="3 4"/>
+<text class="n" x="50" y="156">Apply runs the saved plan. AWS sign-in by OIDC, no stored keys.</text>
+<line x1="280" y1="186" x2="280" y2="210" stroke="#b3a99d" stroke-width="1.5" marker-end="url(#a)"/>
+<text class="w" x="292" y="203">builds, in one AWS account</text>
+<rect x="20" y="214" width="253" height="82" rx="9" fill="#221c17" stroke="#3a332c"/>
+<text class="l" x="34" y="236">FRONT END</text>
+<text class="t" x="34" y="259">CloudFront</text>
+<text class="n" x="34" y="280">S3 bucket, Vue app</text>
+<rect x="287" y="214" width="253" height="82" rx="9" fill="#221c17" stroke="#3a332c"/>
+<text class="l" x="301" y="236">API ENTRY</text>
+<text class="t" x="301" y="259">API Gateway</text>
+<text class="n" x="301" y="280">JWT check on todo routes</text>
+<line x1="280" y1="298" x2="280" y2="322" stroke="#b3a99d" stroke-width="1.5" marker-end="url(#a)"/>
+<text class="w" x="292" y="315">API calls: VPC link, internal NLB</text>
+<rect x="20" y="326" width="520" height="166" rx="12" fill="#1c1814" stroke="#4a4037"/>
+<circle cx="42" cy="348" r="4.5" fill="#ff8a5c"/>
+<text class="l" x="54" y="352">ECS FARGATE</text>
+<text class="n" x="522" y="352" text-anchor="end">private subnets</text>
+<rect x="36" y="366" width="237" height="64" rx="9" fill="#221c17" stroke="#3a332c"/>
+<text class="t" x="50" y="392">todo-service</text>
+<text class="n" x="50" y="413">Spring Boot API</text>
+<rect x="287" y="366" width="237" height="64" rx="9" fill="#221c17" stroke="#3a332c"/>
+<text class="t" x="301" y="392">keycloak-service</text>
+<text class="n" x="301" y="413">Keycloak sign-in</text>
+<rect x="36" y="442" width="488" height="34" rx="8" fill="none" stroke="#3a332c" stroke-dasharray="3 4"/>
+<text class="n" x="50" y="464">Both use RDS PostgreSQL in the database subnets</text>
+</svg>
