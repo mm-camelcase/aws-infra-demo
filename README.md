@@ -1,18 +1,24 @@
-# AWS Infrastructure Demo
+<h1 align="center">AWS Infrastructure Demo</h1>
 
-A small AWS platform written in Terragrunt: a Vue front end, a Spring Boot API and Keycloak on ECS Fargate, and PostgreSQL on RDS. Changes go through a GitHub Actions pipeline that plans, waits for a person to approve, then applies the saved plan.
+<p align="center">
+  <strong>A small AWS platform, written in Terragrunt.</strong><br>
+  A Vue front end, a Spring Boot API and Keycloak on ECS Fargate, and PostgreSQL on RDS. Changes go through a GitHub Actions pipeline that plans, waits for a person to approve, then applies the saved plan.
+</p>
 
-| | |
-| --- | --- |
-| **Status** | Demo. One environment in one AWS account. **The hosted demo is offline.** See [Limits](#limits). |
-| **Stack** | Terragrunt 0.71.1, Terraform 1.10.3, AWS, GitHub Actions |
-| **Run it** | No local run. A [workflow started by hand](#run-it) deploys it. |
-| **Check it** | `make check`. Format checks only. |
-| **For agents** | [`AGENTS.md`](AGENTS.md) |
-| **Licence** | [MIT](LICENSE) |
+<p align="center">
+  <img alt="Terraform" src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white">
+  <img alt="AWS" src="https://img.shields.io/badge/AWS-FF9900">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white">
+</p>
 
-> [!NOTE]
-> The hosted demo is offline, and the code has known gaps that have not been fixed. Both are listed under [Limits](#limits).
+<p align="center">
+  <a href="#run-it">Run it</a> ·
+  <a href="#the-change-pipeline">The change pipeline</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#access">Access</a> ·
+  <a href="#limits">Limits</a> ·
+  <a href="AGENTS.md">For agents</a>
+</p>
 
 <p align="center">
   <picture>
@@ -20,6 +26,10 @@ A small AWS platform written in Terragrunt: a Vue front end, a Spring Boot API a
     <img src="docs/readme/overview-light.svg" width="560" alt="Diagram: A change pipeline in GitHub Actions, started by hand, runs three steps in order: check, plan, then approval by a person. It then applies the saved plan to one AWS account, signing in by OIDC with no stored keys. What it builds: CloudFront in front of an S3 bucket serves the Vue app, and API Gateway checks a JWT on the todo routes. API calls go through a VPC link and an internal NLB to two services on ECS Fargate in private subnets, todo-service and keycloak-service. Both use RDS PostgreSQL in the database subnets.">
   </picture>
 </p>
+
+**Status:** demo. One environment in one AWS account. **The hosted demo is offline**, and the code has known gaps that have not been fixed. Both are listed under [Limits](#limits).
+
+**Stack:** Terragrunt 0.71.1, Terraform 1.10.3, AWS, GitHub Actions.
 
 ## What it shows
 
