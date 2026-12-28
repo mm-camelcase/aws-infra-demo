@@ -151,6 +151,8 @@ jobs:
     environment:
       name: demo
     if: ${{ github.event.inputs.action != 'plan' }}
+    # No access: this job only waits for the approval. Its one step uses no token.
+    permissions: {}
     steps:
       - name: Await Manual Approval
         run: echo "Waiting for manual approval before applying changes."
