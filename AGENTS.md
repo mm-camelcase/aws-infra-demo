@@ -54,12 +54,12 @@ A demo AWS platform written in Terragrunt: a Vue front end on S3 and CloudFront,
 
 - `make check` passes and its output is shown.
 - You say plainly that no plan was run. A format check does not prove that a change will apply.
-- README claims still match the HCL: the "What the code builds" table, the routes table, the workflow notes and "Known gaps".
+- README claims still match the HCL: the "What the code builds" table, the routes table, the workflow notes and the known gaps listed under "Limits".
 - A new or renamed unit shows in the `resource` list of the resource workflow and in the README table.
 
 ## Pointers
 
-- `README.md`: the architecture, what the code builds, what was made by hand, and the known gaps.
+- `README.md`: the architecture, what the code builds, what was made by hand, and the known gaps under "Limits".
 - `root.hcl`: remote state, provider and tags for every unit.
 - `docs/01-localstack/README.md`: the LocalStack example.
 - `docs/02-github-actions-auth/README.md`: how the workflows sign in to AWS with OIDC.
