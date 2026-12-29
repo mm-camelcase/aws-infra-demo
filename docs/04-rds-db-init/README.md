@@ -27,8 +27,9 @@ Create the database and user, then grant permissions:
 -- Create the database
 CREATE DATABASE todo_service_db;
 
--- Create the user with a secure password
-CREATE USER todo_user WITH PASSWORD 'secure-password';
+-- Create the user. Put a strong password of your own in place of the placeholder,
+-- and keep it out of git.
+CREATE USER todo_user WITH PASSWORD '<choose-a-strong-password>';
 
 -- Grant database access
 GRANT CONNECT ON DATABASE todo_service_db TO todo_user;
@@ -58,8 +59,9 @@ Create the database and user, then grant access:
 -- Create the database
 CREATE DATABASE keycloak_db;
 
--- Create the user with a secure password
-CREATE USER keycloak_user WITH PASSWORD 'keycloak-password';
+-- Create the user. Put a strong password of your own in place of the placeholder,
+-- and keep it out of git.
+CREATE USER keycloak_user WITH PASSWORD '<choose-a-strong-password>';
 
 -- Grant database access
 GRANT CONNECT ON DATABASE keycloak_db TO keycloak_user;
