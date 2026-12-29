@@ -13,7 +13,6 @@ locals {
   acc_config = read_terragrunt_config(find_in_parent_folders("account.hcl"))
   env_config = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   name       = format("%s-%s-%s", local.env_config.locals.env, local.acc_config.locals.resource_prefix, "nlb")
-  whitelist  = ["10.2.6.0", "10.2.7.0"] // private vpc subnets of vpclink
 }
 
 dependency "vpc" {
@@ -40,12 +39,12 @@ inputs = {
 
   security_group_ingress_rules = concat(
     [
-      for ip in local.whitelist : {
+      for cidr in dependency.vpc.outputs.private_subnets_cidr_blocks : {
         from_port   = 8080
         to_port     = 9000
         ip_protocol = "tcp"
         description = "vpclink subnets"
-        cidr_ipv4   = "${ip}/24"
+        cidr_ipv4   = cidr
       }
     ],
     [
