@@ -20,7 +20,7 @@ A demo AWS platform written in Terragrunt: a Vue front end on S3 and CloudFront,
 - A unit reads another unit's outputs only through a `dependency` block. Allowed direction: `cluster` -> `common`. Nothing in `common` depends on `cluster`.
 - Inside `common` the three folders are groups, not layers. Units there depend on each other across folders, for example `networking/nlb` -> `security/groups/bastion-sg` -> `networking/vpc`. The graph must have no cycle.
 - One unit crosses regions: `cloudfront/demo-app` reads the certificate unit under `non-prod/us-east-1`.
-- Today `cloudfront/demo-app` builds the S3 bucket name by hand and `nlb` hard-codes the private subnet ranges, in place of reading them from a `dependency`. Do not copy it.
+- Today `cloudfront/demo-app` builds the S3 bucket name by hand, in place of reading it from a `dependency`. Do not copy it.
 - A new unit goes in the group that owns the resource, as a new folder with a `terragrunt.hcl` that includes `root.hcl`. When no community module fits, local `.tf` files sit next to it and the source is `./`.
 - Shared values for the ECS services live in `cluster/ecs-services/common/core-params.hcl` and `cluster/ecs-services/service-versions.hcl`.
 - `common/networking/terragrunt.hcl` holds one comment. It is not a unit.
