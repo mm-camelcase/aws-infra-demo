@@ -5,7 +5,8 @@ include {
 terraform {
   #source = "github.com/terraform-aws-modules/terraform-aws-ecs//modules/service?ref=v5.12.1"
   # todo: revert this when breaking change is fixed in terraform-aws-ecs
-  source = "git::https://github.com/mm-camelcase/terraform-aws-ecs.git//modules/service?ref=fix-inference-block"
+  # pinned on 29 December 2026 to the commit the branch fix-inference-block pointed at
+  source = "git::https://github.com/mm-camelcase/terraform-aws-ecs.git//modules/service?ref=54175a815a0c01d677d8f9cc395d89e8331c299a"
 }
 
 

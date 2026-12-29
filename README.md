@@ -291,7 +291,7 @@ Known gaps. A reviewer will find these, and none of them has been fixed in the c
 - **The catch-all route to Keycloak has no authorizer.** `ANY /{proxy+}` forwards every path that is not a todo route to Keycloak, including the admin console paths.
 - **No WAF.** There is no web application firewall in front of CloudFront or the API.
 - **The bastion allows SSH.** Port 22 is open to one allow-listed address, the instance has a key pair, and its role has `AmazonSSMFullAccess`. See [Bastion access](#bastion-access).
-- **The ECS services use a fork of the community module on a branch.** Both services point at a fork of `terraform-aws-modules/terraform-aws-ecs` on the branch `fix-inference-block`, not a tag or a commit. The code comment says to go back to upstream. That has not been done.
+- **The ECS services use a fork of the community module.** Both services point at a fork of `terraform-aws-modules/terraform-aws-ecs`, pinned to a commit from the branch `fix-inference-block`, not a release tag. The code comment says to go back to upstream. That has not been done.
 - **Tool versions are from early 2025.** Terraform 1.10.3, Terragrunt 0.71.1, AWS provider `>= 5.81` with no upper bound and no lock file. Module versions are from the same period.
 
 ## Work on it
