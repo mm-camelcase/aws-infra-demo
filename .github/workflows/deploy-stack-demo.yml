@@ -136,14 +136,27 @@ jobs:
           cp ${{ github.workspace }}/tfplan.tfplan ./tfplan.tfplan
 
 
-      # Upload the plan file and visual planas as artifacts
+      # Anyone signed in to GitHub can download an artifact of a public repo, and the
+      # binary plan can hold values Terraform hides on screen. A plan-only run does not
+      # need the binary, so it uploads the summary only.
+      - name: Upload Plan Summary
+        if: ${{ github.event.inputs.action == 'plan' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: terraform-plan-output
+          path: ./plan.md
+
+      # The apply and destroy jobs download the binary plan under this name. Keep it for
+      # one day only, the shortest time GitHub allows.
       - name: Upload Terraform Plan Output
+        if: ${{ github.event.inputs.action != 'plan' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: terraform-plan-output
           path: |
             ./plan.md
             ./tfplan.tfplan
+          retention-days: 1
 
   approval:
     needs: plan

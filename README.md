@@ -54,7 +54,7 @@ Infrastructure changes go through [`.github/workflows/deploy-resource-demo.yml`]
 
 1. **Authenticate.** Every job that touches AWS assumes an IAM role through GitHub OIDC. The workflows use no stored AWS keys. See [GitHub Actions authentication](docs/02-github-actions-auth/README.md).
 2. **Check.** `terragrunt hclfmt --terragrunt-check` and `terragrunt validate`.
-3. **Plan.** `terragrunt run-all plan` writes a plan file. `tfplandoc` turns it into a summary on the run page. The plan file is uploaded as an artifact.
+3. **Plan.** `terragrunt run-all plan` writes a plan file. `tfplandoc` turns it into a summary on the run page. For `apply` and `destroy` the plan file is uploaded as an artifact and kept for one day. A plan-only run uploads the summary only.
 4. **Approve.** The `approval` job targets the `demo` GitHub environment. With required reviewers set on that environment, the run stops here until a person approves it.
 5. **Apply.** The apply job downloads the saved plan file and applies it. Destroy works the same way from a `plan -destroy` file.
 
