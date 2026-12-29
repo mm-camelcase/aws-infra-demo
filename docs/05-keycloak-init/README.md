@@ -14,6 +14,7 @@ Keycloak allows importing realm configurations from a file. Follow these steps:
 
 2. **Verify Realm Import**:
    - After import, check the **Clients** and **Roles** (Clients --> `static-app` --> Roles) sections to ensure they were created correctly.
+   - If the realm was imported before the `static-app audience` mapper was added to this file, add it by hand: Clients --> `static-app` --> Client scopes --> `static-app-dedicated` --> Add mapper --> By configuration --> Audience. Set "Included Client Audience" to `static-app` and keep "Add to access token" on. The API Gateway authorizer refuses a token without it.
 
 ---
 

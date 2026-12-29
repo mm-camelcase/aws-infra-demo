@@ -69,7 +69,7 @@ resource "aws_apigatewayv2_authorizer" "keycloak_authorizer" {
 
   jwt_configuration {
     issuer   = "https://${var.auth_domain}/realms/demo-realm"
-    audience = ["account"] # default aud in keycloak, should set up Custom Audience Mapper in Keycloak and set to Client ID (static-app)
+    audience = ["static-app"] # client id, added to the token by the audience mapper on that client (see docs/05-keycloak-init)
   }
 }
 
