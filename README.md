@@ -16,7 +16,7 @@
   <a href="#the-change-pipeline">The change pipeline</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#access">Access</a> ·
-  <a href="#limits">Limits</a> ·
+  <a href="#scope">Scope</a> ·
   <a href="AGENTS.md">For agents</a>
 </p>
 
@@ -27,7 +27,7 @@
   </picture>
 </p>
 
-**Status:** demo. One environment in one AWS account. **The hosted demo is offline**, and the code has known gaps that have not been fixed. Both are listed under [Limits](#limits).
+**Status:** demo. One environment in one AWS account, written in Terragrunt and deployed through a pipeline that waits for a person.
 
 **Stack:** Terragrunt 0.71.1, Terraform 1.10.3, AWS, GitHub Actions.
 
@@ -160,7 +160,7 @@ Defined in [`api-gateway/main.tf`](non-prod/eu-west-1/demo/common/networking/api
 | `GET`, `PUT`, `DELETE /api/todos/{id}` | JWT authorizer | todo-service |
 | `ANY /{proxy+}` (every other path) | None | keycloak-service |
 
-The JWT authorizer checks the issuer (the Keycloak realm `demo-realm`) and the audience. The catch-all route is passed to Keycloak with no check at the gateway. Keycloak needs its login and token paths to be public, but this route forwards everything else as well. See [Limits](#limits).
+The JWT authorizer checks the issuer (the Keycloak realm `demo-realm`) and the audience. The catch-all route is passed to Keycloak with no check at the gateway. Keycloak needs its login and token paths to be public, but this route forwards everything else as well. See [Before real use](docs/before-real-use.md).
 
 ### What the code builds
 
@@ -179,7 +179,7 @@ All paths are under `non-prod/eu-west-1/demo/` unless stated.
 | Security groups | One stack per group or rule | `common/security/groups`, `group-rules` |
 | Certificates | Lookups of an existing ACM wildcard certificate | `common/security/cert`, `non-prod/us-east-1/demo/common/security/cert` |
 
-Terragrunt keeps the remote state, provider and tags in one [`root.hcl`](root.hcl). Each stack has its own state file and names its inputs from other stacks in `dependency` blocks. Most stacks are inputs to `terraform-aws-modules` community modules pinned to a release tag. The ECS service module is the exception, see [Limits](#limits).
+Terragrunt keeps the remote state, provider and tags in one [`root.hcl`](root.hcl). Each stack has its own state file and names its inputs from other stacks in `dependency` blocks. Most stacks are inputs to `terraform-aws-modules` community modules pinned to a release tag. The ECS service module is the exception: it is a fork pinned to a commit. See [Before real use](docs/before-real-use.md).
 
 ### Made by hand, not in this repository
 
@@ -274,25 +274,14 @@ aws ecs execute-command \
 
 </details>
 
-## Limits
+## Scope
 
-This is a demo. It was built between December 2024 and February 2025 and last changed in July 2025.
-
-- **The hosted demo is offline.** The authentication and API hosts no longer resolve, so the front end cannot sign in.
-- **One environment in one AWS account.** A second environment or account has not been built or tested.
-- **No local run.** Only the S3 bucket example runs against LocalStack.
-- **No tests.** `make check` checks formatting only. It does not validate or plan.
-- **Part of the pipeline cannot be reviewed here.** The IAM role the workflows assume, and its policy, are not in this repository. Nor is the required-reviewers rule on the `demo` environment.
-
-Known gaps. A reviewer will find these, and none of them has been fixed in the code:
-
-- **RDS storage is not encrypted.** `storage_encrypted = false` in `common/storage/rds/db`.
-- **Database subnets have a route to the internet gateway.** `create_database_internet_gateway_route = true` in `common/networking/vpc`. The instance is not publicly accessible and its security groups admit only the bastion and the ECS services, but the route should not be there.
-- **The catch-all route to Keycloak has no authorizer.** `ANY /{proxy+}` forwards every path that is not a todo route to Keycloak, including the admin console paths.
-- **No WAF.** There is no web application firewall in front of CloudFront or the API.
-- **The bastion allows SSH.** Port 22 is open to one allow-listed address, the instance has a key pair, and its role has `AmazonSSMFullAccess`. See [Bastion access](#bastion-access).
-- **The ECS services use a fork of the community module.** Both services point at a fork of `terraform-aws-modules/terraform-aws-ecs`, pinned to a commit from the branch `fix-inference-block`, not a release tag. The code comment says to go back to upstream. That has not been done.
-- **Tool versions are from early 2025.** Terraform 1.10.3, Terragrunt 0.71.1, AWS provider `>= 5.81` with no upper bound and no lock file. Module versions are from the same period.
+- **One environment in one AWS account**, in eu-west-1. It was built between December 2024 and February 2025 and last changed in July 2025.
+- **Deployed from GitHub Actions, started by hand.** The IAM role the workflows assume, and the required-reviewers rule on the `demo` environment, are set in AWS and in GitHub.
+- **One stack runs on your machine.** The S3 bucket example runs against LocalStack.
+- **`make check` checks formatting**, with `terraform fmt` and `terragrunt hclfmt`. It needs no AWS access.
+- **Tool versions from early 2025.** Terraform 1.10.3, Terragrunt 0.71.1 and AWS provider 5.81 or later.
+- **Before real use:** [`docs/before-real-use.md`](docs/before-real-use.md) lists what to change, from storage encryption to a web application firewall.
 
 ## Work on it
 
